@@ -94,3 +94,16 @@ button:hover{
   border-radius: 8px;
   box-shadow: 0 2px 6px #00000010;
 }
+
+#transactionList li button {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+#transactionList li button:last-child {
+  background: #dc2626;
+}
+
+#transactionList li button:last-child:hover {
+  background: #b91c1c;
+}
