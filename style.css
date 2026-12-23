@@ -1,0 +1,78 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body{
+  font-family: Arial, sans-serif;
+  background: #f4f6f9 ;
+  padding: 30px;
+  color: #222;
+}
+
+header p{
+  margin-top: 8px;
+  color: #666;
+}
+
+main{
+  max-width: 900px;
+  margin: auto;
+}
+
+.summary{
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.card,.transaction-form{
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.card h3{
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.transaction-form{
+  margin-bottom: 25px;
+}
+
+form{
+  display: grid;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+input , select ,button{
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  border: none;
+}
+
+button:hover{
+  background: #1d4ed8;
+}
+
+@media (max-width:600px) {
+  body{
+    padding:15px;
+  }
+  .summary{
+    grid-template-columns: 1fr;
+  }
+}
