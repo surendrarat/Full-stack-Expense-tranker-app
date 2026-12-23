@@ -13,7 +13,60 @@ const currencyFormatter=new Intl.NumberFormat("en-IN",{
   currency:"INR"
 });
 
+// Render transaction on the webpage
+function renderTransactions(){
+    transactionList.innerHTML="";
 
+    transactions.forEach(function(transaction) {
+      const listItem=document.createElement("li");
+
+      const amount = document.createElement("span");
+      const description=document.createElement("span");
+      description.textContent = transaction.description;
+      if(transaction.type==="income"){
+        amount.textContent="+" + currencyFormatter.format(transaction.amount);
+        amount.style.color="green";
+      }
+      else {
+        amount.textContent="-"+currencyFormatter.format(transaction.amount);
+        amount.style.color="red";
+      }
+
+      listItem.append(description,amount);
+      transactionList.append(listItem);
+    });
+}
+
+// add new function to add calculation for income,expenses and total 
+function updateSummary(){
+  // Calculate total income
+  const totalIncome=transactions.filter(function(transaction) {
+    return transaction.type==="income";
+  })
+  .reduce(function(total,transaction) {
+    return total+transaction.amount;
+  } ,0);
+
+  // calculate total expenses 
+  const totalExpenses=transactions.filter(function(transaction) {
+    return transaction.type==="expense"
+  }).reduce(function(total,transaction){
+    return total+transaction.amount;
+  },0);
+
+  // calculate remaining balance
+  const balance=totalIncome-totalExpenses;
+
+  // Display result in HTML
+  document.getElementById("income").textContent=currencyFormatter.format(totalIncome);
+
+  document.getElementById("Expense").textContent=currencyFormatter.format(totalExpenses)
+
+  document.getElementById("balance").textContent=currencyFormatter.format(balance);
+
+  document.getElementById("transactionCount").textContent =
+  transactions.length;
+}
 
 // listen for form submission
 transactionForm.addEventListener("submit" ,function(event) {
@@ -39,7 +92,8 @@ transactionForm.addEventListener("submit" ,function(event) {
   // add transaction to array
   transactions.push(transaction);
 
-  console.log(transactions);
+    renderTransactions();
+    updateSummary();
 
   // Reset form
   transactionForm.reset();
