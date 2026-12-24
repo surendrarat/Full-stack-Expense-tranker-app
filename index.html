@@ -61,14 +61,50 @@
             <option value="expense">Expense</option>
           </select>
 
+
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="Food">Food</option>
+            <option value="Travel">Travel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Salary">Salary</option>
+            <option value="Education">Education</option>
+            <option value="Other">Other</option>
+          </select>
+
           <button type="submit">Add Transaction</button>
         </form>
       </section>
 
       <section>
         <h2>Transaction History</h2>
+
+        <!-- Search transactions -->
+         <input type="text"
+           id="searchInput" 
+            placeholder="Search transaction..." />
+
+            <!-- filter by type -->
+             <select id="filterType">
+              <option value="all">All Transactions</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+             </select>
+
+             <!-- Filter by category -->
+             <select id="filterCategory">
+              <option value="all">All Categories</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Salary">Salary</option>
+              <option value="Education">Education</option>
+              <option value="Other">Other</option>
+             </select>
+
         <ul id="transactionList"></ul>
       </section>
+      
     </main>
 
     <script src="script.js"></script>
