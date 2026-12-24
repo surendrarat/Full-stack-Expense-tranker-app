@@ -1,5 +1,17 @@
 // create transaction data
-const transactions=[];
+let transactions=[];
+
+try {
+  const savedTransactions=localStorage.getItem("expenseTransactions");
+
+  if(savedTransactions){
+    transactions=JSON.parse(savedTransactions);
+  }
+  
+} catch (error) {
+  console.error("Unable to load transactions:" , error);
+  transactions=[];
+}
 
 const transactionForm=document.getElementById("transactionForm")
 const descriptionInput=document.getElementById("description")
@@ -7,23 +19,75 @@ const amountInput=document.getElementById("amount");
 const typeInput=document.getElementById("type");
 const transactionList=document.getElementById("transactionList");
 
+const categoryInput=document.getElementById("category");
+const searchInput=document.getElementById("searchInput");
+const filterType=document.getElementById("filterType");
+const filterCategory=document.getElementById("filterCategory");
+
 // format amount in Indian currency
 const currencyFormatter=new Intl.NumberFormat("en-IN",{
   style:"currency",
   currency:"INR"
 });
 
+// provide the local storage functionality to our application 
+function savedTransactions(){
+localStorage.setItem("expenseTransactions",JSON.stringify(transactions) )
+ 
+}
+
+function getFilteredTransactions() {
+  let filteredTransactions=transactions;
+
+  // filter by income or expense
+  if(filterType.value !=="all"){
+    filteredTransactions=filteredTransactions.filter(function(transaction){
+      return transaction.type===filterType.value;
+    });
+  }
+
+  // filter by category
+  if(filterCategory.value !== "all"){
+    filteredTransactions=filteredTransactions.filter(function(transaction){
+      return transaction.category===filterCategory.value;
+    })
+  }
+
+  // Search by description 
+  const searchText=searchInput.value.toLowerCase().trim();
+  if(searchInput !==""){
+    filteredTransactions=filteredTransactions.filter(function(transaction) {
+      return transaction.description.toLowerCase().includes(searchText);
+    });
+  }
+
+
+  return filteredTransactions;
+
+
+}
+
 // Render transaction on the webpage
+
 function renderTransactions(){
     transactionList.innerHTML="";
     
-    transactions.forEach(function(transaction) {
+    // Replace the transaction.forEach with this --
+    const filteredTransactions=getFilteredTransactions();
+    filteredTransactions.forEach(function(transaction) {
+     
       const listItem=document.createElement("li");
+
       listItem.dataset.id = transaction.id;
 
       const amount = document.createElement("span");
+
       const description=document.createElement("span");
       description.textContent = transaction.description;
+      
+      const category=document.createElement("span");
+      category.textContent=transaction.category;
+
       if(transaction.type==="income"){
         amount.textContent="+" + currencyFormatter.format(transaction.amount);
         amount.style.color="green";
@@ -47,7 +111,7 @@ deleteBtn.dataset.action = "delete";
 deleteBtn.type = "button";
 
 // Add everything to transaction item
-listItem.append(description, amount, editBtn, deleteBtn);
+listItem.append(description,category, amount, editBtn, deleteBtn);
 
 transactionList.append(listItem);
 
@@ -191,17 +255,35 @@ transactionForm.addEventListener("submit" ,function(event) {
     return;
   }
 
+  // activate the filter type
+  filterType.addEventListener("change", function() {
+  renderTransactions();
+});
+
+
+// activate the category filter 
+filterCategory.addEventListener("change", function() {
+  renderTransactions();
+});
+
+searchInput.addEventListener("input" ,function(){
+  renderTransactions();
+})
+
   // create transaction object 
   const transaction={
     id: Date.now(),
     description:description,
     amount:amount,
-    type:type
+    type:type,
+    category:categoryInput.value
   };
 
   // add transaction to array
   transactions.push(transaction);
 
+    savedTransactions();
+    
     renderTransactions();
     updateSummary();
 
