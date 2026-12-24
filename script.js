@@ -32,6 +32,9 @@ const searchInput = document.getElementById("searchInput");
 const filterType = document.getElementById("filterType");
 const filterCategory = document.getElementById("filterCategory");
 
+// connect the script.js to chart.js
+let incomeExpenseChart=null;
+let categoryChart=null;
 
 // =====================================
 // 3. CURRENCY FORMATTER
@@ -180,6 +183,95 @@ function updateSummary() {
   document.getElementById("transactionCount").textContent =
     transactions.length;
 }
+//----------------------------------------make extra attention --------
+// for connecting the chart.js and js 
+function updateCharts() {
+
+  // Calculate income
+  const totalIncome = transactions
+    .filter(function(transaction) {
+      return transaction.type === "income";
+    })
+    .reduce(function(total, transaction) {
+      return total + transaction.amount;
+    }, 0);
+
+  // Calculate expenses
+  const totalExpenses = transactions
+    .filter(function(transaction) {
+      return transaction.type === "expense";
+    })
+    .reduce(function(total, transaction) {
+      return total + transaction.amount;
+    }, 0);
+
+  // Destroy old chart before creating a new one
+  if (incomeExpenseChart) {
+    incomeExpenseChart.destroy();
+  }
+
+  incomeExpenseChart = new Chart(
+    document.getElementById("incomeExpenseChart"),
+    {
+      type: "doughnut",
+
+      data: {
+        labels: ["Income", "Expenses"],
+
+        datasets: [{
+          data: [totalIncome, totalExpenses],
+          backgroundColor: ["#16a34a", "#ef4444"]
+        }]
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: true
+      }
+    }
+  );
+
+
+  // Calculate category-wise expenses
+  const categoryTotals = {};
+
+  transactions.forEach(function(transaction) {
+    if (transaction.type === "expense") {
+
+      const category = transaction.category || "Other";
+
+      if (categoryTotals[category]) {
+        categoryTotals[category] += transaction.amount;
+      } else {
+        categoryTotals[category] = transaction.amount;
+      }
+    }
+  });
+
+  if (categoryChart) {
+    categoryChart.destroy();
+  }
+
+  categoryChart = new Chart(
+    document.getElementById("categoryChart"),
+    {
+      type: "pie",
+
+      data: {
+        labels: Object.keys(categoryTotals),
+
+        datasets: [{
+          data: Object.values(categoryTotals)
+        }]
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: true
+      }
+    }
+  );
+}
 
 
 // =====================================
@@ -213,6 +305,7 @@ transactionForm.addEventListener("submit", function(event) {
 
   renderTransactions();
   updateSummary();
+  updateCharts();
 
   transactionForm.reset();
 });
@@ -297,6 +390,7 @@ transactionList.addEventListener("click", function(event) {
   saveTransactions();
   renderTransactions();
   updateSummary();
+  updateCharts();
 });
 
 
@@ -323,6 +417,6 @@ searchInput.addEventListener("input", function() {
 // =====================================
 // 11. INITIAL APPLICATION RENDERING
 // =====================================
-
 renderTransactions();
 updateSummary();
+updateCharts();
